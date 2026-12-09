@@ -2,7 +2,7 @@
 
 The plugin registry for [BashCut](https://github.com/dongnguyenvie/BashCut). There is no server: BashCut reads
 [`registry.json`](registry.json) from this repo, downloads plugin archives from this repo's GitHub Releases and checks
-their SHA-256 before anything runs. Plugins use BashCut's out-of-process plugin API (2–8)
+their SHA-256 before anything runs. Plugins use BashCut's out-of-process plugin API (1–12)
 ([Writing plugins](https://github.com/dongnguyenvie/BashCut/blob/main/docs/guides/plugins.md)).
 
 | Plugin | What it does |
@@ -14,7 +14,9 @@ their SHA-256 before anything runs. Plugins use BashCut's out-of-process plugin 
 | [Translate Captions](plugins/translate-captions) | Vietsub with your own Gemini or OpenAI key: translates captions keeping their timing, covers subtitles burned into the footage (band or zoom), and adds a Vietsub TikTok batch preset; without a key the agent translates |
 | [VieNeu TTS](plugins/vieneu-tts) | Vietnamese voiceover on this Mac (VieNeu-TTS v3 Turbo, Apache-2.0): 25 voices, voice cloning; `voice.synthesize` provider |
 | [AI Editor](plugins/director) | BashCut's editing agent in the agent dock: chat with Claude, GPT, Gemini and others using your API key; it edits through BashCut's commands. Needs BashCut with plugin API 4; `agent.chat` provider |
-| [Vlog](plugins/vlog) | Recipes for vlogs, one agent skill per topic (travel, food, daily, product review, product ad, talking head, podcast clips, tutorial) as sourced sample ranges the agent turns into an edit plan and review profile, plus ideate, plan, hook-script, publish and `scene-prompt` (AI video prompts, based on [cinematic-video-prompt-engineer](https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill), MIT); a library pack of vlog text styles, stickers and transitions |
+| [Vlog](plugins/vlog) | Recipes for vlogs, one agent skill per topic (travel, food, daily, product review, product ad, talking head, podcast clips, tutorial, explainer, news and documentary, promo and showreel) as sourced sample ranges the agent turns into an edit plan and review profile, plus ideate, plan, hook-script, publish and `scene-prompt` (AI video prompts, based on [cinematic-video-prompt-engineer](https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill), MIT); a library pack of vlog text styles, stickers and transitions |
+| [HyperFrames Graphics](plugins/hyperframes) | Animated graphics for your edit: kinetic type, counters, charts and calendars, pointers, paper cards, lower thirds and 390+ catalog blocks, written as HTML/CSS + GSAP with [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) and rendered on this Mac to a .mov with alpha; built for agents, with an Inspector view and a skill |
+| [Online Resources](plugins/resources) | Search and download stock photos and video, music, sound effects, illustrations, emoji, logos, fonts, LUTs and Lottie animations from open sources into your library, from one browser window; the same fetch scripts the agent uses |
 
 ## Layout
 
@@ -28,7 +30,8 @@ plugins/<slug>/bin/…          entrypoint and helpers
 plugins/<slug>/listing.json   store listing: name and summary ({en, vi, …}), category, platforms, minAppVersion
 plugins/<slug>/tests/         tests run by CI (not shipped)
 plugins/<slug>/build.sh       optional: builds compiled helpers or bundles (CI and package.py run it; not shipped)
-plugins/<slug>/src/           optional: sources for build.sh (not shipped)
+plugins/<slug>/src/           optional: sources for build.sh (not shipped when build.sh exists; without one, src/
+                              is the plugin's own code and ships)
 samples/<slug>/               examples for plugin authors (never published): samples/terminal-agent, samples/views-example,
                               samples/review-check-example
 scripts/new-plugin.py         creates a new plugin from a template (scripts/plugin-templates/)

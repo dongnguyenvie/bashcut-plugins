@@ -138,6 +138,30 @@ def check_localized(manifest, where):
                 check_text(item[field], f'{where} {item.get("id")} {field}')
 
 
+# Left out anywhere in the plugin.
+UNSHIPPED_ANYWHERE = {"__pycache__", ".DS_Store"}
+# Left out of the plugin's top folder only: the registry's sources, tests and build.sh.
+UNSHIPPED_AT_TOP = {"listing.json", "versions.json", "tests", "build.sh"}
+# Build inputs, left out of the top folder only when the plugin has a build.sh: it compiles src/ into bin/, or
+# bundles src/ and its locked Node dependencies into one file that ships instead. Without a build.sh, src/ is the
+# plugin's own code (Online Resources runs src/main.py) and ships.
+BUILD_INPUTS = {"src", "node_modules", "package.json", "package-lock.json", "tsconfig.json"}
+
+
+def unshipped(folder):
+    """A copytree `ignore` for the files of `folder` that stay out of the archive."""
+    top = pathlib.Path(folder).resolve()
+    at_top = UNSHIPPED_AT_TOP | (BUILD_INPUTS if (top / "build.sh").is_file() else set())
+
+    def ignore(directory, names):
+        left_out = {name for name in names if name in UNSHIPPED_ANYWHERE}
+        if pathlib.Path(directory).resolve() == top:
+            left_out |= {name for name in names if name in at_top}
+        return left_out
+
+    return ignore
+
+
 def package(slug, folder, manifest):
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
@@ -145,10 +169,7 @@ def package(slug, folder, manifest):
     archive.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory() as staging:
         staged = pathlib.Path(staging) / manifest["id"]
-        shutil.copytree(folder, staged, ignore=shutil.ignore_patterns(
-            "listing.json", "versions.json", "__pycache__", ".DS_Store", "tests", "src", "build.sh",
-            # Node build inputs: build.sh bundles src/ and its locked dependencies into one file that ships instead.
-            "node_modules", "package.json", "package-lock.json", "tsconfig.json"))
+        shutil.copytree(folder, staged, ignore=unshipped(folder))
         subprocess.run(["ditto", "-c", "-k", "--norsrc", "--keepParent", str(staged), str(archive)], check=True)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (archive.parent / (archive.name + ".sha256")).write_text(f"{digest}  {archive.name}\n")
