@@ -66,7 +66,7 @@ usually landscape, RC).
 | Photo or illustration hold | 2–4 s with a Ken Burns drift of 0.3–1.5 % a second (T08 §3); 3–6 s under a line | a photo with a widget holds while the widget builds | `timeline get` keyframes; `review picture` |
 | Hook `hookSeconds` | 1–3 s: a question and one big concrete number on screen ("Lãi thật mỗi đơn 37.000đ?", "938 · Trận Bạch Đằng") (RC) | landscape long-form may say the question over a title for 3–5 s | `review layout --to F`, `transcript words --to F` |
 | Speech rate | 165–236 syllables a minute in Vietnamese TTS explainers; silences 0–6 % (RC) | dense legal or science text sits low; size lines with the voice's measured rate | `speech rate`; `media speech-map` → `gaps` |
-| Dead air `maxSilenceSeconds` | 0.5–1 s between sections; one held beat before the payoff (T07 §3) | music-only: `maxMusicGapSeconds` instead | `audio measure --timeline` |
+| Dead air `maxSilenceSeconds` | 0.5–1 s between sections; one held beat before the payoff (T07 §3) | music-only: `maxMusicGapSeconds` instead | `audio loudness --timeline` |
 | Captions `captionLineChars`, `captionMaxLines` | one line of 3–6 words, keyword highlighted, on a pill (RC); vertical 15–32 characters (T09 §3) | music-only: no captions, the cards carry the words | `review layout` → `longestLineChars` |
 | `minSpeechCoverage` | 0.85–0.95 voiced (RC) | music-only: unset | `review run` |
 | Music under the voice | the deep end of 5–18 dB (T11 §3): every word is information | music-only: music is the only layer | `audio mix-measure` |

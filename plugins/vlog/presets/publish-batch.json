@@ -1,0 +1,36 @@
+{
+  "name": "Vlog publish batch",
+  "inputs": [],
+  "template": {
+    "outputs": [
+      "youtube-1080",
+      "tiktok",
+      "shorts"
+    ]
+  },
+  "steps": [
+    {
+      "action": "review.run",
+      "params": {},
+      "label": "Review checks"
+    },
+    {
+      "action": "export",
+      "params": {
+        "normalizeAudio": true
+      },
+      "label": "Export each template output (sidecar SRT/VTT follow output.captions)"
+    },
+    {
+      "action": "export.chapters",
+      "params": {
+        "platform": "youtube",
+        "write": true
+      },
+      "label": "Write render/chapters-youtube.txt"
+    }
+  ],
+  "onFailure": "skip",
+  "concurrency": 1,
+  "outputName": "{name}-{preset}"
+}

@@ -157,7 +157,7 @@ platform (safe zones, smallest text, longest length, frame shape).
 | Monotony | a run of 6+ shots with length variation (CV) under ~0.15 reads flat (T07 §3) | a calm run on purpose is fine; say so | `review shots --summary` → cv of 6 consecutive `seconds` |
 | Pattern interrupt | a new beat every 10–30 s short-form, 30–90 s long-form (T07 §3) | sources contradict; "change" may mean a cut or a new idea | `review shots --summary` per section |
 | Payoff / CTA hold | ≥1 s, up to 4–6 s for a CTA (T07 §3) | platform and CTA | `review layout --from F` → last title's `holdSeconds` |
-| Dead air `maxSilenceSeconds` | sources cut dead air over about 1.5 s (T11 §3) | one held silence of about 2 s before a payoff, used once (T07 §3) | `audio measure --timeline` → `silences` |
+| Dead air `maxSilenceSeconds` | sources cut dead air over about 1.5 s (T11 §3) | one held silence of about 2 s before a payoff, used once (T07 §3) | `audio loudness --timeline` → `silences` |
 | Music under the voice | 5–18 dB under during speech (T11 §3) | less when music carries the piece; more for dense information, a soft voice, music with vocals | `audio mix-measure` → `musicUnderSpeech` |
 | `loudnessToleranceLU` | 1–2 LU (T11 §3) | tighter when outputs are compared side by side | export receipt, `review run` |
 | Length | the platform's `maxSeconds` is the hard limit; "sweet spots" contradict (T17 §3) | the moment sets the length; never trim to a sweet spot | `platforms get <id>` |

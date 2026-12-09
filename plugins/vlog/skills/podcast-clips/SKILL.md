@@ -31,7 +31,8 @@ value and its reason in the plan.
 ## 1. Read and classify the source
 
 1. `bashcut media transcribe --media <id>`, then `bashcut media transcript --media <id> --as text` (phrases with
-   times) and `bashcut media speech-map --media <id>` (speech and gaps).
+   times) and `bashcut media speech-map --media <id>` (speech and gaps). For silences use this map or `bashcut audio loudness --timeline` (or the silence-markers plugin to
+   mark them), not an ad hoc `loudness.py`.
 2. Classify it (T06 §4): **words** (the value is in what is said: trust the transcript), **reactions** (laughs, a
    heated exchange: listen and look, a laugh is a lagging marker of the moment before it) or **visual** (a demo, a
    reveal: look at frames, `bashcut media frames --media <id> --from <s> --to <s> --sheet`).
@@ -60,7 +61,12 @@ drops: `bashcut selects set rejects.json --base-rev N` with `[{"id":"…","statu
 
 ## 4. The user picks
 
-Show the table: quote, length, the hook sentence, the verdict, and why you rank it. Request the strategy gate:
+Show the top N candidates (N = the clips you were asked for, else 5) as a table, best first, with the reasons:
+
+| # | Quote | Length | Hook sentence | Verdict | Why it ranks here |
+|---|---|---|---|---|---|
+
+The reason is one line from what you measured (standalone, payoff inside, clean edges), never a score alone. Request the strategy gate:
 `bashcut checkpoint request G2 --summary "<N clips proposed, M recommended>"`, poll `bashcut checkpoint status`. Mark
 the chosen ones `kept` (`bashcut selects set` with `{"id":"…","status":"kept"}` rows).
 

@@ -110,7 +110,27 @@ Report: per output the file, length, bit rate and loudness from `export status`;
 chapter list and any rule it fails; the title, caption and hashtags per platform; and which facts came from data
 (with their `checked` date) and which are ranges you chose.
 
-## 7. After posting
+## 7. Batch publish step
+
+For several finished projects, run the **Vlog publish batch** preset instead of repeating sections 3 and 5 by hand.
+Save it once: `bashcut batch presets <this plugin's folder>/presets/publish-batch.json`, then
+`bashcut batch run --preset "Vlog publish batch" --inputs <project1>,<project2>,…` (the user approves the batch once;
+follow it with `bashcut batch status --wait 110`). Its steps are `review.run`, the `export` step (each of the preset's
+`template.outputs`, default `youtube-1080`, `tiktok`, `shorts`; edit the file first for other outputs; audio normalised) and `export.chapters` (`platform` youtube, `write`). Into each project's `render/`
+folder it leaves:
+
+- `chapters-youtube.txt` from `export chapters --write` (a rule the platform's `chapters` fact fails is reported, not
+  hidden; for another platform add an `export.chapters` step with its `platform`);
+- the sidecar `.srt` / `.vtt` for every output whose `output.captions` mode is `sidecar` or `both`, written by the
+  export itself.
+
+BashCut has no batch step for `publish.json`, so write it yourself, per project, in `<project>/render/publish.json`:
+per platform `{title, description, hashtags}` from section 6 (caps from `platforms get`, the chapter text in the
+YouTube description). Never invent text the user has not seen.
+
+Check each output has its chapters, sidecar and `publish.json` before telling the user it is ready.
+
+## 8. After posting
 
 - When the user posts, record the link: `bashcut export link --url URL --platform tiktok --posted-at YYYY-MM-DD
   [--export ID]` (`export history` lists the exports with their IDs; the latest by default).
