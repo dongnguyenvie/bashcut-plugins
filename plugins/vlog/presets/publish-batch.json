@@ -1,7 +1,13 @@
 {
   "name": "Vlog publish batch",
   "inputs": [],
-  "template": {},
+  "template": {
+    "outputs": [
+      "youtube-1080",
+      "tiktok",
+      "shorts"
+    ]
+  },
   "steps": [
     {
       "action": "review.run",
@@ -13,33 +19,15 @@
       "params": {
         "normalizeAudio": true
       },
-      "label": "Export every output preset"
+      "label": "Export each template output (sidecar SRT/VTT follow output.captions)"
     },
     {
       "action": "export.chapters",
       "params": {
+        "platform": "youtube",
         "write": true
       },
-      "label": "Write chapters-<platform>.txt beside each export"
-    },
-    {
-      "action": "export.captions",
-      "params": {
-        "sidecar": true
-      },
-      "label": "Write the sidecar SRT/VTT per output.captions"
-    },
-    {
-      "action": "export.publish",
-      "params": {
-        "file": "publish.json",
-        "fields": [
-          "title",
-          "description",
-          "hashtags"
-        ]
-      },
-      "label": "Write publish.json (title, description, hashtags per platform)"
+      "label": "Write render/chapters-youtube.txt"
     }
   ],
   "onFailure": "skip",
