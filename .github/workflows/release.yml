@@ -28,6 +28,14 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "slug=${tag%-v*}" >> "$GITHUB_OUTPUT"
+      - name: Refuse a tag that is not on main
+        # Only reviewed, merged code is signed: README › Publishing is "merge to main, then tag".
+        run: |
+          tag="${{ steps.tag.outputs.tag }}"
+          if ! git merge-base --is-ancestor "$tag^{commit}" origin/main; then
+            echo "::error::Tag $tag points at $(git rev-parse --short "$tag^{commit}"), which is not on main. Merge to main, then tag a commit on main."
+            exit 1
+          fi
       - name: Use the tagged plugin sources
         # The tag's code, but main's versions.json: it holds versions and yanks made after the tag.
         run: |
@@ -41,6 +49,11 @@ jobs:
           if [ -x "$folder/build.sh" ]; then "$folder/build.sh"; fi
           if ls "$folder"/tests/test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s "$folder/tests" -v; fi
           if [ -f "$folder/package.json" ]; then (cd "$folder" && npm test); fi
+      - name: Test the samples
+        run: |
+          for folder in samples/*/; do
+            if ls "$folder"tests/test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s "${folder}tests" -v; fi
+          done
       - name: Package, sign and register
         id: package
         env:
@@ -50,6 +63,9 @@ jobs:
           out=$(python3 scripts/package.py "${{ steps.tag.outputs.slug }}" --tag "${{ steps.tag.outputs.tag }}" --register)
           echo "$out"
           echo "archive=$(echo "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["archive"])')" >> "$GITHUB_OUTPUT"
+      - name: Test the packaged archive
+        # The tests above ran on the source folder; these run on what users download (unzipped), before publishing.
+        run: scripts/test-archive.sh "${{ steps.tag.outputs.slug }}" "${{ steps.package.outputs.archive }}"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

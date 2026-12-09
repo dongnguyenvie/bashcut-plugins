@@ -28,7 +28,7 @@ plugins/<slug>/versions.json  the plugin's listing at its last release and its p
 plugins/<slug>/plugin.json    manifest (bashcut.plugin/1)
 plugins/<slug>/bin/…          entrypoint and helpers
 plugins/<slug>/listing.json   store listing: name and summary ({en, vi, …}), category, platforms, minAppVersion
-plugins/<slug>/tests/         tests run by CI (not shipped)
+plugins/<slug>/tests/         tests (run by CI, and by the release on the packaged archive; not shipped)
 plugins/<slug>/build.sh       optional: builds compiled helpers or bundles (CI and package.py run it; not shipped)
 plugins/<slug>/src/           optional: sources for build.sh (not shipped when build.sh exists; without one, src/
                               is the plugin's own code and ships)
@@ -37,14 +37,15 @@ samples/<slug>/               examples for plugin authors (never published): sam
 scripts/new-plugin.py         creates a new plugin from a template (scripts/plugin-templates/)
 scripts/plugin_manifest.py    the manifest rules BashCut applies, and the category list
 scripts/package.py            zip + SHA-256 + signature; --register records the version in versions.json
-scripts/build-registry.py     generates registry.json from the sources (--check in CI)
+scripts/build-registry.py     generates registry.json from the sources (--check in CI and before merging)
+scripts/test-archive.sh       runs a plugin's tests on its packaged archive (CI and the release workflow)
 ```
 
 ## Why registry.json is generated
 
 Each release or yank writes only its own `plugins/<slug>/versions.json`, so changes to different plugins never touch
 the same source file, and BashCut still downloads one `registry.json` (one request, one consistent snapshot).
-`scripts/build-registry.py` rebuilds it deterministically; CI fails when it is out of date. A merge or rebase
+`scripts/build-registry.py` rebuilds it deterministically; `--check` (and CI) fails when it is out of date. A merge or rebase
 conflict in `registry.json` is resolved by running the script again — the release workflow does that itself when
 two releases race. The listing in `versions.json` is a snapshot of the released `listing.json` and manifest, so
 unreleased changes on `main` never reach users.
@@ -240,13 +241,33 @@ Any plugin folder links too: `scripts/dev-link.sh ~/code/my-plugin`. Samples lin
 
 Versions stay `0.0.x` while plugins are in beta.
 
+## CI
+
+CI (`.github/workflows/ci.yml`) does not run on pushes or pull requests: it is started by hand. Before merging a pull
+request, the maintainer who merges it runs it on the PR's branch, from **Actions › CI › Run workflow** or with
+`gh workflow run ci.yml --ref <branch>`, and merges only when it passes. Without it, run the same checks locally:
+
+```sh
+python3 scripts/build-registry.py --check
+swift scripts/verify-registry.swift registry.json
+python3 -m unittest discover -s scripts/tests
+for t in samples/*/tests; do python3 -m unittest discover -s "$t"; done
+# for each changed plugin: build.sh, its tests, then the same tests on the archive
+archive=$(python3 scripts/package.py <slug> | python3 -c 'import json,sys; print(json.load(sys.stdin)["archive"])')
+scripts/test-archive.sh <slug> "$archive"
+```
+
+CI checks the registry (`build-registry.py --check`, `verify-registry.swift`), runs the template and sample tests,
+and builds, tests and packages every plugin, then runs each plugin's tests again on its unpacked archive.
+
 ## Publishing
 
-1. Change `plugins/<slug>`, bump `version` in `plugin.json`, merge to `main`.
+1. Change `plugins/<slug>`, bump `version` in `plugin.json`, run CI (above), merge to `main`.
 2. Tag and push: `git tag silence-markers-v0.2.0 && git push origin silence-markers-v0.2.0`.
-3. The `Release plugin` workflow tests the plugin, zips it, creates the GitHub Release with the archive and its
-   `.sha256` and `.sig`, re-downloads and checks it, then commits the signed version to `versions.json` and the
-   regenerated `registry.json`.
+3. The `Release plugin` workflow refuses a tag whose commit is not on `main`, tests the plugin and the samples, zips
+   it, runs the plugin's tests again on the unpacked archive (`scripts/test-archive.sh`), creates the GitHub Release
+   with the archive and its `.sha256` and `.sig`, re-downloads and checks it, then commits the signed version to
+   `versions.json` and the regenerated `registry.json`.
 
 A version is never re-published: bump it instead.
 
