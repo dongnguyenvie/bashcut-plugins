@@ -479,22 +479,6 @@
       "id": "bashcut.vieneu-tts",
       "versions": [
         {
-          "version": "0.0.4",
-          "apiVersion": 3,
-          "minApiVersion": 3,
-          "minAppVersion": "0.0.1",
-          "platforms": [
-            "macos-arm64",
-            "macos-x86_64"
-          ],
-          "url": "https://github.com/dongnguyenvie/bashcut-plugins/releases/download/vieneu-tts-v0.0.4/bashcut.vieneu-tts-0.0.4.zip",
-          "sha256": "eb056bd7444f7c711c927b55aa086ffd32e7ec6cfa96d07c93e1e88e2c77bfcc",
-          "signature": "ed25519:UDsI7eyR94Ydhb4QJ8Vzf+KqQGQluJyIsHWIBEm6A5SM/yS/4mL5KlLCGKfbAM7wbQpM8IDZqTwO+z/nwmsLAA==",
-          "size": 7069,
-          "downloadBytes": 1500000000,
-          "releasedAt": "2026-10-05"
-        },
-        {
           "version": "0.0.5",
           "apiVersion": 3,
           "minApiVersion": 3,
@@ -525,6 +509,22 @@
           "size": 7623,
           "downloadBytes": 1500000000,
           "releasedAt": "2026-10-13"
+        },
+        {
+          "version": "0.0.7",
+          "apiVersion": 3,
+          "minApiVersion": 3,
+          "minAppVersion": "0.0.1",
+          "platforms": [
+            "macos-arm64",
+            "macos-x86_64"
+          ],
+          "url": "https://github.com/dongnguyenvie/bashcut-plugins/releases/download/vieneu-tts-v0.0.7/bashcut.vieneu-tts-0.0.7.zip",
+          "sha256": "4552a8addf09614220b6c1cc1d19daa376c5a1b2f849fbaa79bd53b2ad4a4f87",
+          "signature": "ed25519:+H8vaTDuQj6igverZ7HMxbFOVTz184nyZ7WfzHKwzq085C3V2tQZJCzEC72QUGizc2xVLEQUKzoXGYdoTeS8BQ==",
+          "size": 9738,
+          "downloadBytes": 1500000000,
+          "releasedAt": "2026-12-09"
         }
       ],
       "name": {
