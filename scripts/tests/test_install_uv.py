@@ -73,6 +73,7 @@ class InstallUvTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Checksum mismatch", result.stderr)
         self.assertFalse((work / "bin" / "uv").exists())
+        self.assertEqual(list((work / "bin").glob(".uv.*")), [], "the mktemp folder is removed on a failed install")
         self.assertFalse(marker.exists())
         self.assertEqual(result.stdout, "")
 
