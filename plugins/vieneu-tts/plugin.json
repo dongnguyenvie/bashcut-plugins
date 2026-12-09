@@ -5,7 +5,7 @@
     "en": "VieNeu TTS (Vietnamese)",
     "vi": "VieNeu TTS (tiếng Việt)"
   },
-  "version": "0.0.6",
+  "version": "0.0.7",
   "apiVersion": 3,
   "entrypoint": "bin/provider",
   "transport": "session",
@@ -233,7 +233,7 @@
         "arguments": []
       },
       "install": {
-        "summary": "Download uv and a private Python 3.12, install the vieneu package and the v3 Turbo model (about 1.4 GB). Your Mac's Python is not used.",
+        "summary": "Download a pinned, checksummed uv and a private Python 3.12, install a pinned vieneu package and a pinned revision of the v3 Turbo model (about 1.4 GB). Your Mac's Python is not used.",
         "command": {
           "executable": "bin/setup",
           "arguments": []

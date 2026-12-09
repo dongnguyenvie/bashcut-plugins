@@ -1,9 +1,12 @@
 #!/bin/sh
-# Dependency probe: the private environment imports mlx_whisper and av, and the model is downloaded.
+# Dependency probe: the private environment imports mlx_whisper and av, and the pinned model commit is downloaded.
 data="${BASHCUT_PLUGIN_DATA:-$HOME/Library/Application Support/BashCut/PluginData/bashcut.whisper-captions}"
 cache="${BASHCUT_PLUGIN_CACHE:-$HOME/Library/Caches/BashCut/PluginData/bashcut.whisper-captions}"
+here="$(cd "$(dirname "$0")" && pwd)"
 HF_HOME="$cache/huggingface" HF_HUB_OFFLINE=1 exec "$data/venv/bin/python3" -c '
+import sys
+sys.path.insert(0, sys.argv[1])
 import mlx_whisper, av
-from huggingface_hub import snapshot_download
-snapshot_download("mlx-community/whisper-large-v3-turbo", local_files_only=True)
-' 2>/dev/null
+from whisper_provider import model_path
+model_path()
+' "$here" 2>/dev/null

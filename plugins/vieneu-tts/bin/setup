@@ -1,6 +1,6 @@
 #!/bin/sh
 # Install recipe for VieNeu TTS. BashCut runs it after the user approves, in the plugin's own environment:
-#   BASHCUT_PLUGIN_DATA  — kept across plugin updates: uv and the virtual environment
+#   BASHCUT_PLUGIN_DATA  — kept across plugin updates: the pinned uv (bin/install-uv) and the virtual environment
 #   BASHCUT_PLUGIN_CACHE — can be downloaded again: the voice model
 #   BASHCUT_SHARED_DATA  — shared with other Python plugins: uv's Python 3.12
 #   BASHCUT_SHARED_CACHE — shared with other Python plugins: uv's package cache. The venv gets APFS clones of its
@@ -9,6 +9,7 @@
 # It does not depend on the Mac's Python (macOS ships 3.9; VieNeu needs 3.10+). `::progress` lines drive the
 # progress bar in BashCut. Running it again repairs or updates the install.
 set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
 data="${BASHCUT_PLUGIN_DATA:-$HOME/Library/Application Support/BashCut/PluginData/bashcut.vieneu-tts}"
 cache="${BASHCUT_PLUGIN_CACHE:-$HOME/Library/Caches/BashCut/PluginData/bashcut.vieneu-tts}"
 pythons="${BASHCUT_SHARED_DATA:+$BASHCUT_SHARED_DATA/python}"
@@ -17,23 +18,7 @@ mkdir -p "$data/bin" "$cache"
 export UV_CACHE_DIR="${packages:-$cache/uv}" UV_PYTHON_INSTALL_DIR="${pythons:-$data/python}" UV_NO_PROGRESS=1
 
 echo "::progress 0.02 Preparing uv"
-uv="$(command -v uv || true)"
-if [ -z "$uv" ]; then
-    uv="$data/bin/uv"
-    if [ ! -x "$uv" ]; then
-        case "$(uname -m)" in
-            arm64) target="aarch64-apple-darwin" ;;
-            *) target="x86_64-apple-darwin" ;;
-        esac
-        echo "Downloading uv for $target"
-        tmp="$(mktemp -d)"
-        curl --fail --location --silent --show-error \
-            "https://github.com/astral-sh/uv/releases/latest/download/uv-$target.tar.gz" -o "$tmp/uv.tar.gz"
-        tar -xzf "$tmp/uv.tar.gz" -C "$tmp"
-        mv "$tmp/uv-$target/uv" "$uv"
-        rm -rf "$tmp"
-    fi
-fi
+uv="$("$here/install-uv" "$data/bin")"
 "$uv" --version
 
 echo "::progress 0.10 Installing Python 3.12"
@@ -49,13 +34,20 @@ if [ -n "$pythons" ]; then rm -rf "$data/python"; fi
 if [ -n "$packages" ]; then rm -rf "$cache/uv"; fi
 
 echo "::progress 0.30 Installing VieNeu (about 750 MB)"
+# Exact versions, resolved only from files PyPI had on PACKAGES_DATE, so every install gets the same dependency tree.
+# Bump them on purpose, in a plugin release.
+PACKAGES_DATE=2026-11-25T00:00:00Z
 # onnxruntime 1.23+ refuses the model's external data through Hugging Face's symlinked cache.
-"$uv" pip install --python "$python" --upgrade "vieneu>=3.8,<4" "onnxruntime>=1.20,<1.23"
+"$uv" pip install --python "$python" --upgrade --exclude-newer "$PACKAGES_DATE" "vieneu==3.8.5" "onnxruntime==1.22.1"
 
 echo "::progress 0.70 Downloading the voice model (about 600 MB)"
 # A model from an earlier layout (inside the data folder) moves to the cache instead of downloading again.
 if [ -d "$data/huggingface" ] && [ ! -d "$cache/huggingface" ]; then mv "$data/huggingface" "$cache/huggingface"; fi
-HF_HOME="$cache/huggingface" HF_HUB_DISABLE_PROGRESS_BARS=1 "$python" -c "from vieneu import Vieneu; Vieneu()"
+# The commits vieneu_provider.MODELS names, not whatever the Hub's main branches hold today; then load it offline, as
+# the provider does, to check nothing else is needed.
+export HF_HOME="$cache/huggingface" HF_HUB_DISABLE_PROGRESS_BARS=1
+"$python" "$here/vieneu_provider.py" download-models
+HF_HUB_OFFLINE=1 "$python" -c "from vieneu import Vieneu; Vieneu()"
 
 # Without a shared cache, uv's package cache would only take space. A shared one is kept for other plugins.
 if [ -z "$packages" ]; then

@@ -13,6 +13,16 @@ import wave
 
 PROVIDER_ID = "bashcut.vieneu-tts.local"
 DEFAULT_VOICE = "Hải Đăng"
+# The Hub repos `Vieneu()` (v3 Turbo, ONNX on the CPU) reads, pinned to a commit, with the files it needs. bin/setup
+# downloads them (`provider download-models`) and points each repo's `main` at that commit in the Hugging Face cache;
+# bin/provider runs offline, so VieNeu, which asks for `main`, gets the pinned files. Bump them on purpose, in a
+# plugin release, together with the vieneu version in bin/setup.
+MODELS = {
+    "pnnbao-ump/VieNeu-TTS-v3-Turbo": ("b5daee790bf7f94da74232259b4d8388dd2b80a7", [
+        "config.json", "denoiser.onnx", "speaker_encoder.onnx", "onnx_update/*"]),
+    "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX": ("ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae", [
+        "codec_browser_onnx_meta.json", "moss_audio_tokenizer_*"]),
+}
 _engine = None
 
 
@@ -96,6 +106,18 @@ def handle(request, progress):
         return {"id": request["id"], "error": {"code": "failed", "message": str(error)}}
 
 
+def download_models():
+    """Downloads the pinned model commits and makes them what `main` means in the offline cache."""
+    from huggingface_hub import constants, snapshot_download
+    for repo, (revision, patterns) in MODELS.items():
+        snapshot_download(repo, revision=revision, allow_patterns=patterns)
+        refs = os.path.join(constants.HF_HUB_CACHE, "models--" + repo.replace("/", "--"), "refs")
+        os.makedirs(refs, exist_ok=True)
+        with open(os.path.join(refs, "main"), "w") as ref:
+            ref.write(revision)
+        log(f"{repo} at {revision}")
+
+
 def send(message):
     sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
     sys.stdout.flush()
@@ -103,6 +125,9 @@ def send(message):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "rpc"
+    if mode == "download-models":
+        download_models()
+        return
     if mode == "rpc":
         send(handle(json.loads(sys.stdin.readline()), lambda *_: None))
         return

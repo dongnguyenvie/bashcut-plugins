@@ -1,11 +1,12 @@
 #!/bin/sh
 # Install recipe for Online Resources. BashCut runs it after the user approves, in the plugin's own environment:
-#   BASHCUT_PLUGIN_DATA  — kept across plugin updates: uv (when the Mac has none) and the virtual environment
+#   BASHCUT_PLUGIN_DATA  — kept across plugin updates: the pinned uv (bin/install-uv) and the virtual environment
 #   BASHCUT_SHARED_DATA  — shared with other Python plugins: uv's Python 3.12
 #   BASHCUT_SHARED_CACHE — shared with other Python plugins: uv's package cache (never cleaned here)
 # The venv holds what the fetch scripts import: Pillow, NumPy, fontTools, resvg and rlottie (Lottie sheet frames).
 # About 65 MB. Running it again repairs or updates the install.
 set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
 data="${BASHCUT_PLUGIN_DATA:-$HOME/Library/Application Support/BashCut/PluginData/bashcut.resources}"
 cache="${BASHCUT_PLUGIN_CACHE:-$HOME/Library/Caches/BashCut/PluginData/bashcut.resources}"
 pythons="${BASHCUT_SHARED_DATA:+$BASHCUT_SHARED_DATA/python}"
@@ -14,20 +15,7 @@ mkdir -p "$data/bin" "$cache"
 export UV_CACHE_DIR="${packages:-$cache/uv}" UV_PYTHON_INSTALL_DIR="${pythons:-$data/python}" UV_NO_PROGRESS=1
 
 echo "::progress 0.05 Preparing uv"
-uv="$(command -v uv || true)"
-if [ -z "$uv" ]; then
-    uv="$data/bin/uv"
-    if [ ! -x "$uv" ]; then
-        arch="$(uname -m)"
-        [ "$arch" = "arm64" ] && arch=aarch64
-        tmp="$(mktemp -d)"
-        curl --fail --location --silent --show-error \
-            "https://github.com/astral-sh/uv/releases/latest/download/uv-$arch-apple-darwin.tar.gz" -o "$tmp/uv.tar.gz"
-        tar -xzf "$tmp/uv.tar.gz" -C "$tmp"
-        mv "$tmp/uv-$arch-apple-darwin/uv" "$uv"
-        rm -rf "$tmp"
-    fi
-fi
+uv="$("$here/install-uv" "$data/bin")"
 "$uv" --version
 
 echo "::progress 0.20 Installing Python 3.12"
@@ -38,7 +26,10 @@ if [ ! -x "$python" ] || ! "$python" -c "import sys; sys.exit(sys.version_info <
 fi
 
 echo "::progress 0.50 Installing Pillow, NumPy, fontTools, resvg and rlottie"
-"$uv" pip install --python "$python" --upgrade "pillow>=10.1" "numpy>=1.26" "fonttools>=4.40" "resvg-py>=0.5" \
-    "rlottie-python>=1.3"
+# Exact versions, resolved only from files PyPI had on PACKAGES_DATE, so every install gets the same dependency tree.
+# Bump them on purpose, in a plugin release.
+PACKAGES_DATE=2026-11-25T00:00:00Z
+"$uv" pip install --python "$python" --upgrade --exclude-newer "$PACKAGES_DATE" "pillow==13.0.0" "numpy==2.5.5" \
+    "fonttools==4.68.0" "resvg-py==0.5.0" "rlottie-python==1.3.8"
 if [ -z "$packages" ]; then "$uv" cache clean >/dev/null 2>&1 || true; fi
 echo "::progress 1.0 Online Resources is ready"
