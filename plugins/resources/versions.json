@@ -26,22 +26,6 @@
   },
   "versions": [
     {
-      "version": "0.0.4",
-      "apiVersion": 8,
-      "minApiVersion": 8,
-      "minAppVersion": "0.0.23",
-      "platforms": [
-        "macos-arm64",
-        "macos-x86_64"
-      ],
-      "url": "https://github.com/dongnguyenvie/bashcut-plugins/releases/download/resources-v0.0.4/bashcut.resources-0.0.4.zip",
-      "sha256": "9c8bc7c53cbe57e4bf76e3654ccecf01d3623135f8accd5fba15c8a4cea51e71",
-      "signature": "ed25519:3D4YKgR3GPV1Vpo77kJzKx3bxUc2spuvGrKeV5DN0xR4GViFUX3IXvvCmiGmWPepPTR86iJQ/76el+aO/5l9CQ==",
-      "size": 90272,
-      "downloadBytes": 400000,
-      "releasedAt": "2026-10-15"
-    },
-    {
       "version": "0.0.5",
       "apiVersion": 11,
       "minApiVersion": 11,
@@ -72,6 +56,22 @@
       "size": 91479,
       "downloadBytes": 400000,
       "releasedAt": "2026-10-16"
+    },
+    {
+      "version": "0.0.7",
+      "apiVersion": 11,
+      "minApiVersion": 11,
+      "minAppVersion": "0.0.25",
+      "platforms": [
+        "macos-arm64",
+        "macos-x86_64"
+      ],
+      "url": "https://github.com/dongnguyenvie/bashcut-plugins/releases/download/resources-v0.0.7/bashcut.resources-0.0.7.zip",
+      "sha256": "7919429e89e4d7b3334dc9ac8f0ae4ce1c4124c1227dc0fe9caf286378b80052",
+      "signature": "ed25519:yT+aRTShvmuwV4qs73Lv9Iqs8yYwUVzqZTwp6bubuA6fhn/n5Y01mHWEMaT0nJW37zs3GFwI6um3kaGlUqpJDw==",
+      "size": 112939,
+      "downloadBytes": 400000,
+      "releasedAt": "2026-12-09"
     }
   ]
 }
