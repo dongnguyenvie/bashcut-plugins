@@ -1,0 +1,18 @@
+{
+  "name": {
+    "en": "Speaker Labels",
+    "vi": "Nhãn người nói"
+  },
+  "summary": {
+    "en": "Captions with speaker labels: Whisper plus pyannote (WhisperX) on this Mac fill each transcript word's speaker (Speaker 1, Speaker 2…) and end a caption when the speaker changes. Models download on first use, after you allow it.",
+    "vi": "Phụ đề có nhãn người nói: Whisper và pyannote (WhisperX) ngay trên máy gán người nói (Speaker 1, Speaker 2…) cho từng từ trong bản chép lời và ngắt phụ đề khi đổi người nói. Mô hình tải lần đầu dùng, sau khi bạn cho phép."
+  },
+  "publisher": "bashcut",
+  "category": "captions",
+  "homepage": "https://github.com/dongnguyenvie/bashcut-plugins/tree/main/plugins/speaker-labels",
+  "minAppVersion": "0.0.1",
+  "platforms": [
+    "macos-arm64"
+  ],
+  "downloadBytes": 1000000000
+}

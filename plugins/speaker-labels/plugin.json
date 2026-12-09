@@ -1,0 +1,128 @@
+{
+  "schema": "bashcut.plugin/1",
+  "id": "bashcut.speaker-labels",
+  "name": {
+    "en": "Speaker Labels",
+    "vi": "Nhãn người nói"
+  },
+  "version": "0.0.1",
+  "apiVersion": 12,
+  "minApiVersion": 4,
+  "entrypoint": "bin/provider",
+  "category": "captions",
+  "capabilities": [
+    "captions.transcribe"
+  ],
+  "providers": [
+    {
+      "id": "bashcut.speaker-labels.transcribe",
+      "capability": "captions.transcribe",
+      "name": "Whisper + speaker labels (local)",
+      "priority": 5
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "whisperx",
+      "name": "WhisperX and pyannote",
+      "kind": "python",
+      "probe": {
+        "executable": "bin/check",
+        "arguments": []
+      },
+      "install": {
+        "summary": "Download a pinned, checksummed uv and a private Python 3.12 and install pinned WhisperX (with pyannote and PyTorch, about 1 GB). The speech and speaker models (about 2 GB) are not downloaded now: they download the first time you transcribe, after you allow it in the plugin's options. Your Mac's Python and ffmpeg are not used.",
+        "command": {
+          "executable": "bin/setup",
+          "arguments": []
+        }
+      },
+      "estimatedBytes": 1000000000
+    }
+  ],
+  "transport": "session",
+  "options": [
+    {
+      "id": "acceptDownloads",
+      "title": {
+        "en": "Allow model downloads",
+        "vi": "Cho phép tải mô hình"
+      },
+      "type": "bool",
+      "default": false,
+      "scope": "user",
+      "help": {
+        "en": "Required before the first run. Speaker Labels then downloads Whisper large-v3 turbo (about 1.6 GB), a word-timing model (about 0.4 GB) and the pyannote speaker model (about 0.1 GB) from huggingface.co into this plugin's cache. Your audio never leaves this Mac; only the model files and your Hugging Face token go to Hugging Face.",
+        "vi": "Cần bật trước lần chạy đầu. Khi đó Speaker Labels tải Whisper large-v3 turbo (khoảng 1,6 GB), mô hình căn thời gian từng từ (khoảng 0,4 GB) và mô hình người nói pyannote (khoảng 0,1 GB) từ huggingface.co vào bộ nhớ đệm của plugin. Âm thanh không rời khỏi máy; chỉ tệp mô hình và token Hugging Face được gửi tới Hugging Face."
+      }
+    },
+    {
+      "id": "huggingFaceToken",
+      "title": {
+        "en": "Hugging Face token",
+        "vi": "Token Hugging Face"
+      },
+      "type": "secret",
+      "scope": "user",
+      "help": {
+        "en": "A read token from huggingface.co/settings/tokens. The pyannote speaker model is gated: accept its terms at huggingface.co/pyannote/speaker-diarization-community-1 with the same account. Kept in the macOS Keychain.",
+        "vi": "Token quyền đọc từ huggingface.co/settings/tokens. Mô hình người nói pyannote cần chấp nhận điều khoản tại huggingface.co/pyannote/speaker-diarization-community-1 bằng cùng tài khoản. Được lưu trong Keychain của macOS."
+      }
+    },
+    {
+      "id": "minSpeakers",
+      "title": {
+        "en": "Fewest speakers",
+        "vi": "Ít người nói nhất"
+      },
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 0,
+      "scope": "user",
+      "help": {
+        "en": "0 lets the model decide. Set it when you know how many people talk (two for an interview).",
+        "vi": "0 để mô hình tự quyết định. Đặt khi biết số người nói (hai người cho một buổi phỏng vấn)."
+      }
+    },
+    {
+      "id": "maxSpeakers",
+      "title": {
+        "en": "Most speakers",
+        "vi": "Nhiều người nói nhất"
+      },
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 0,
+      "scope": "user",
+      "help": {
+        "en": "0 lets the model decide.",
+        "vi": "0 để mô hình tự quyết định."
+      }
+    },
+    {
+      "id": "maxCharacters",
+      "title": {
+        "en": "Characters per caption",
+        "vi": "Số ký tự mỗi phụ đề"
+      },
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 84,
+      "default": 42,
+      "scope": "user",
+      "help": {
+        "en": "A caption also ends when the speaker changes.",
+        "vi": "Phụ đề cũng kết thúc khi đổi người nói."
+      }
+    }
+  ],
+  "contributes": {
+    "skills": [
+      {
+        "path": "skills/speaker-labels"
+      }
+    ]
+  }
+}

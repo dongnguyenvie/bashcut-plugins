@@ -16,7 +16,7 @@ SETUPS = sorted(path for path in (ROOT / "plugins").glob("*/bin/setup") if "uv" 
 class InstallUvTests(unittest.TestCase):
     def test_the_python_recipes_are_found(self):
         self.assertEqual({path.parent.parent.name for path in SETUPS},
-                         {"whisper-captions", "vieneu-tts", "resources"})
+                         {"whisper-captions", "vieneu-tts", "resources", "speaker-labels"})
 
     def test_every_copy_matches_the_shared_source(self):
         for setup in SETUPS:

@@ -1,0 +1,39 @@
+#!/bin/sh
+# Install recipe for Speaker Labels. BashCut runs it after the user approves, in the plugin's own environment:
+#   BASHCUT_PLUGIN_DATA  — kept across plugin updates: the pinned uv (bin/install-uv) and the virtual environment
+#   BASHCUT_PLUGIN_CACHE — can be downloaded again: the models (downloaded on first use, not here)
+#   BASHCUT_SHARED_DATA  — shared with other Python plugins: uv's Python 3.12
+#   BASHCUT_SHARED_CACHE — shared with other Python plugins: uv's package cache
+# It installs only the Python packages. The speech and speaker models are NOT downloaded here: the provider fetches
+# them the first time a transcription runs, and only after the user has agreed in the plugin's options.
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+data="${BASHCUT_PLUGIN_DATA:-$HOME/Library/Application Support/BashCut/PluginData/bashcut.speaker-labels}"
+cache="${BASHCUT_PLUGIN_CACHE:-$HOME/Library/Caches/BashCut/PluginData/bashcut.speaker-labels}"
+pythons="${BASHCUT_SHARED_DATA:+$BASHCUT_SHARED_DATA/python}"
+packages="${BASHCUT_SHARED_CACHE:+$BASHCUT_SHARED_CACHE/uv}"
+mkdir -p "$data/bin" "$cache"
+export UV_CACHE_DIR="${packages:-$cache/uv}" UV_PYTHON_INSTALL_DIR="${pythons:-$data/python}" UV_NO_PROGRESS=1
+
+echo "::progress 0.02 Preparing uv"
+uv="$("$here/install-uv" "$data/bin")"
+"$uv" --version
+
+echo "::progress 0.10 Installing Python 3.12"
+python="$data/venv/bin/python3"
+if [ ! -x "$python" ] || ! "$python" -c "import sys; sys.exit(sys.version_info < (3, 10) or not sys.base_prefix.startswith('$UV_PYTHON_INSTALL_DIR/'))" 2>/dev/null; then
+    rm -rf "$data/venv"
+    "$uv" venv --python 3.12 --python-preference only-managed "$data/venv"
+fi
+
+echo "::progress 0.25 Installing WhisperX and pyannote (about 1 GB)"
+# Exact version, resolved only from files PyPI had on PACKAGES_DATE, so every install gets the same dependency tree.
+# Bump them on purpose, in a plugin release.
+PACKAGES_DATE=2026-11-25T00:00:00Z
+"$uv" pip install --python "$python" --upgrade --exclude-newer "$PACKAGES_DATE" "whisperx==3.8.6"
+
+if [ -z "$packages" ]; then
+    echo "::progress 0.95 Cleaning up"
+    "$uv" cache clean >/dev/null 2>&1 || true
+fi
+echo "::progress 1.0 Speaker Labels is ready; the models download when you first use it"
