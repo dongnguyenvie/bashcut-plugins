@@ -17,6 +17,11 @@ jobs:
           swift scripts/verify-registry.swift registry.json
       - name: Test the plugin templates
         run: python3 -m unittest discover -s scripts/tests -v
+      - name: Test the samples
+        run: |
+          for folder in samples/*/; do
+            if ls "$folder"tests/test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s "${folder}tests" -v; fi
+          done
       - name: Test and package every plugin
         run: |
           for folder in plugins/*/; do
@@ -24,5 +29,6 @@ jobs:
             if [ -x "$folder/build.sh" ]; then "$folder/build.sh"; fi
             if ls "$folder"/tests/test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s "$folder/tests" -v; fi
             if [ -f "$folder/package.json" ]; then (cd "$folder" && npm test); fi
-            python3 scripts/package.py "$slug"
+            archive=$(python3 scripts/package.py "$slug" | python3 -c 'import json,sys; print(json.load(sys.stdin)["archive"])')
+            scripts/test-archive.sh "$slug" "$archive"
           done
