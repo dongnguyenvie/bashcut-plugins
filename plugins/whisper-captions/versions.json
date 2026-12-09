@@ -20,21 +20,6 @@
   },
   "versions": [
     {
-      "version": "0.0.6",
-      "apiVersion": 7,
-      "minApiVersion": 3,
-      "minAppVersion": "0.0.1",
-      "platforms": [
-        "macos-arm64"
-      ],
-      "url": "https://github.com/dongnguyenvie/bashcut-plugins/releases/download/whisper-captions-v0.0.6/bashcut.whisper-captions-0.0.6.zip",
-      "sha256": "4f6c6f2654f5898b5d3b5263b1431d218e98466d0dc4b0fbc841a35104108e86",
-      "signature": "ed25519:wVBi8y8paFjWsnu3C1mT4On0+tNgBxzAfjNAF/OLSjtUy8XVMeId4z0aWQMufzr1aA4vvtoBSSt1eQwB/fqBBg==",
-      "size": 11526,
-      "downloadBytes": 1900000000,
-      "releasedAt": "2026-10-06"
-    },
-    {
       "version": "0.0.7",
       "apiVersion": 7,
       "minApiVersion": 3,
@@ -63,6 +48,21 @@
       "size": 15084,
       "downloadBytes": 1900000000,
       "releasedAt": "2026-10-13"
+    },
+    {
+      "version": "0.0.9",
+      "apiVersion": 7,
+      "minApiVersion": 3,
+      "minAppVersion": "0.0.1",
+      "platforms": [
+        "macos-arm64"
+      ],
+      "url": "https://github.com/dongnguyenvie/bashcut-plugins/releases/download/whisper-captions-v0.0.9/bashcut.whisper-captions-0.0.9.zip",
+      "sha256": "faa75b70e4bdde36f29c118a4f54f7aa0898f6abee7645885a3aabe8100390c5",
+      "signature": "ed25519:sHQmCTPS+wADVOQKSfDv3H/xSeFBciQk/1tjOMUZW6HcKsDz4G+nsLV2AdaE/IhiHltK0M38HhgmZ4QgXgkwDQ==",
+      "size": 16722,
+      "downloadBytes": 1900000000,
+      "releasedAt": "2026-12-09"
     }
   ]
 }
