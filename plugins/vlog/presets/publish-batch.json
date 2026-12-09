@@ -1,0 +1,48 @@
+{
+  "name": "Vlog publish batch",
+  "inputs": [],
+  "template": {},
+  "steps": [
+    {
+      "action": "review.run",
+      "params": {},
+      "label": "Review checks"
+    },
+    {
+      "action": "export",
+      "params": {
+        "normalizeAudio": true
+      },
+      "label": "Export every output preset"
+    },
+    {
+      "action": "export.chapters",
+      "params": {
+        "write": true
+      },
+      "label": "Write chapters-<platform>.txt beside each export"
+    },
+    {
+      "action": "export.captions",
+      "params": {
+        "sidecar": true
+      },
+      "label": "Write the sidecar SRT/VTT per output.captions"
+    },
+    {
+      "action": "export.publish",
+      "params": {
+        "file": "publish.json",
+        "fields": [
+          "title",
+          "description",
+          "hashtags"
+        ]
+      },
+      "label": "Write publish.json (title, description, hashtags per platform)"
+    }
+  ],
+  "onFailure": "skip",
+  "concurrency": 1,
+  "outputName": "{name}-{preset}"
+}

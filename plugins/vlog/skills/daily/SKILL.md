@@ -49,7 +49,7 @@ and says why (`bashcut.vlog:plan` §3); review compares it with the section mark
 |---|---|---|---|
 | Tone bands | calm 2–4 s a shot; a quick sequence about 1 s a shot (T07 §3) | the mood of the part of the day | `bashcut review shots --summary` per section |
 | Pattern interrupt | a new part of the day, place or activity every 10–30 s short-form; 30–90 s long-form (T07 §3) | long-form daily vlogs change less often | `review shots --summary` per section |
-| Breath | one held silence of about 2 s, once, before the close (T07 §3) | a diary voice with pauses already breathes | `bashcut audio measure --timeline` → `silences` |
+| Breath | one held silence of about 2 s, once, before the close (T07 §3) | a diary voice with pauses already breathes | `bashcut audio loudness --timeline` → `silences` |
 | Transitions | hard cuts as the base; a dissolve (`vlog-soft-cut`, 0.3–1.0 s) for time passing; `vlog-blink` for a jump in time (T08 §3, §7) | a documentary-style day uses dissolves; a fast routine uses hard cuts | `bashcut review shots` → count `cut.kind` and its runs |
 | Transition budget | 0–1 special transitions per minute besides the time-passing dissolves (T08 §3: documentary and cinematic work) | a playful routine may use more; say so | `review shots` `cut.kind` counts ÷ minutes |
 | Speed | 2–4× for a commute or a task under voice; up to 4–20× for silent waiting (T19 §3) | how much of the action must still read | `bashcut timeline get` → item speed |

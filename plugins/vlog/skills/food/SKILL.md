@@ -53,7 +53,7 @@ and says why (`bashcut.vlog:plan` §3); review compares it with the section mark
 |---|---|---|---|
 | Tone bands | process inserts 0.5–1.5 s; the tasting slower, 2–4 s a bite (T07 §3, §7) | a calm cooking video holds longer everywhere | `bashcut review shots --summary` per section |
 | Pattern interrupt | a new step, bite or verdict every 10–30 s (T07 §3) | a 30 s short changes almost every section | `review shots --summary` per section |
-| Breath before the bite | one moment of near-silence, 0.5–2 s, before the first bite's sound; once (T07 §3; real sound leads in food, T11 §7) | an ASMR-style edit uses more | `bashcut review window <frame>`; `bashcut audio measure --timeline` |
+| Breath before the bite | one moment of near-silence, 0.5–2 s, before the first bite's sound; once (T07 §3; real sound leads in food, T11 §7) | an ASMR-style edit uses more | `bashcut review window <frame>`; `bashcut audio loudness --timeline` |
 | Transitions | `vlog-zoom-hit` into the dish at a section start; `vlog-whip-fast` between shops in a multi-shop video; none inside the tasting (T08 §3) | one shop needs almost none | `bashcut review shots` → count `cut.kind` and its runs |
 | Transition budget | special transitions 1–3 per minute of short form (T08 §3) | a declared motif (a whip every new dish) may go over; say so | `review shots` `cut.kind` counts ÷ minutes |
 | Price tag | lands on the word the price is said (entrance 0.15–0.6 s ending on the word) and stays while it is said and read (T13 §3) | price read from a board needs longer | `bashcut transcript words`; `bashcut review layout` → `holdSeconds` |
