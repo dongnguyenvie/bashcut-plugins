@@ -5,7 +5,7 @@
     "en": "Online Resources",
     "vi": "Tài nguyên trực tuyến"
   },
-  "version": "0.0.7",
+  "version": "0.0.8",
   "apiVersion": 11,
   "minApiVersion": 11,
   "transport": "session",
@@ -31,7 +31,7 @@
         "arguments": []
       },
       "install": {
-        "summary": "Download uv (when the Mac has none) and a private Python 3.12, then install Pillow, NumPy, fontTools, resvg and rlottie for the fetch scripts (about 65 MB). Your Mac's Python is not used.",
+        "summary": "Download a pinned, checksummed uv and a private Python 3.12, then install pinned Pillow, NumPy, fontTools, resvg and rlottie for the fetch scripts (about 65 MB). Your Mac's Python is not used.",
         "command": {
           "executable": "bin/setup",
           "arguments": []

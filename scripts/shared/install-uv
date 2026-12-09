@@ -1,0 +1,40 @@
+#!/bin/sh
+# Installs the pinned uv into the folder given as $1 and prints its path. The Python plugins' install recipes
+# (bin/setup) run it; uv then installs their Python and packages. scripts/shared/install-uv in bashcut-plugins is the
+# source: each plugin ships an identical copy as bin/install-uv (scripts/tests/test_install_uv.py checks they match).
+# The tarball's SHA-256 is checked before anything in it runs. To move to a newer uv, change UV_VERSION and both
+# sums together (from the release's .sha256 files), copy this file into the plugins, and release them.
+# A uv already on the Mac is not used: the recipes need the version they were written for.
+set -eu
+UV_VERSION=0.13.9
+UV_SHA256_AARCH64=5aeca67f2283f75235de40d0bd9c0a5bbc5fce23b6d48b3bf9fa1b2db08382ca
+UV_SHA256_X86_64=617a3211261b0fc739562f0071aa34e9739797c510208ede8e2977c30903d041
+# BASHCUT_UV_MIRROR serves the same tarballs from elsewhere (tests); the SHA-256 check still applies.
+base="${BASHCUT_UV_MIRROR:-https://github.com/astral-sh/uv/releases/download}"
+
+dir="${1:?usage: install-uv <folder>}"
+case "$(uname -m)" in
+    arm64) target=aarch64-apple-darwin; expected=$UV_SHA256_AARCH64 ;;
+    x86_64) target=x86_64-apple-darwin; expected=$UV_SHA256_X86_64 ;;
+    *) echo "Unsupported Mac architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+uv="$dir/uv"
+if [ -x "$uv" ] && [ "$("$uv" --version 2>/dev/null | cut -d' ' -f2)" = "$UV_VERSION" ]; then
+    echo "$uv"
+    exit 0
+fi
+
+echo "Downloading uv $UV_VERSION for $target" >&2
+mkdir -p "$dir"
+work="$(mktemp -d "$dir/.uv.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+curl --fail --location --silent --show-error "$base/$UV_VERSION/uv-$target.tar.gz" -o "$work/uv.tar.gz"
+actual="$(shasum -a 256 "$work/uv.tar.gz" | cut -d' ' -f1)"
+if [ "$actual" != "$expected" ]; then
+    echo "Checksum mismatch for uv $UV_VERSION ($target): expected $expected, got $actual. Nothing was installed." >&2
+    exit 1
+fi
+tar -xzf "$work/uv.tar.gz" -C "$work"
+chmod +x "$work/uv-$target/uv"
+mv -f "$work/uv-$target/uv" "$uv"
+echo "$uv"

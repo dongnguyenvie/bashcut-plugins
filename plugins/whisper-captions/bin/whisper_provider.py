@@ -15,6 +15,8 @@ import traceback
 
 PROVIDER_ID = "bashcut.whisper-captions.local"
 MODEL = "mlx-community/whisper-large-v3-turbo"
+# The Hub commit bin/setup downloads and the provider loads (offline). Bump it on purpose, in a plugin release.
+MODEL_REVISION = "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb"
 SAMPLE_RATE = 16000
 # BashCut times a request out after 120 s without a progress line, so long transcriptions report this often.
 HEARTBEAT_SECONDS = 20
@@ -62,6 +64,12 @@ def load_audio(path):
     if not chunks:
         raise ValueError("The audio track is empty")
     return np.concatenate(chunks).astype(np.float32)
+
+
+def model_path():
+    """The pinned model's folder in the Hugging Face cache (bin/setup downloaded it)."""
+    from huggingface_hub import snapshot_download
+    return snapshot_download(MODEL, revision=MODEL_REVISION, local_files_only=True)
 
 
 def fake_segments():
@@ -157,7 +165,7 @@ class Transcriber:
             audio = audio[first:last]
         progress(0.15, "Loading Whisper" if not self.loaded else "Transcribing")
         options = {
-            "path_or_hf_repo": MODEL, "word_timestamps": True, "condition_on_previous_text": False,
+            "path_or_hf_repo": model_path(), "word_timestamps": True, "condition_on_previous_text": False,
             "verbose": None,
         }
         if language:

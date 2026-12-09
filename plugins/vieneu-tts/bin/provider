@@ -7,5 +7,6 @@ data="${BASHCUT_PLUGIN_DATA:-$HOME/Library/Application Support/BashCut/PluginDat
 cache="${BASHCUT_PLUGIN_CACHE:-$HOME/Library/Caches/BashCut/PluginData/bashcut.vieneu-tts}"
 python="$data/venv/bin/python3"
 [ -x "$python" ] || python="$(command -v python3)"
-export HF_HOME="$cache/huggingface" HF_HUB_DISABLE_PROGRESS_BARS=1
+# Offline: the model is the pinned commit bin/setup downloaded, never a newer one from the Hub.
+export HF_HOME="$cache/huggingface" HF_HUB_DISABLE_PROGRESS_BARS=1 HF_HUB_OFFLINE=1
 exec "$python" "$here/vieneu_provider.py" "$@"
