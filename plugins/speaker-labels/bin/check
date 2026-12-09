@@ -1,0 +1,5 @@
+#!/bin/sh
+# Dependency probe: the private environment imports whisperx. The models are not part of it: they are downloaded on
+# first use, after the user agrees in the plugin's options.
+data="${BASHCUT_PLUGIN_DATA:-$HOME/Library/Application Support/BashCut/PluginData/bashcut.speaker-labels}"
+exec "$data/venv/bin/python3" -c 'import whisperx' 2>/dev/null
